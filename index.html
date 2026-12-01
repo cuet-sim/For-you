@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>~/for-priyansi</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; background: #050507; color: #f3f4f6;
+      font-family: 'JetBrains Mono', monospace; overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fullscreen ASCII Canvas */
+    #asciiCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+    #asciiCanvas.dimmed { opacity: 0.2; filter: blur(2.5px); }
+
+    /* Center Overlay Wrapper */
+    .stage {
+      position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px;
+      pointer-events: none; transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    .stage.active { pointer-events: auto; opacity: 1; visibility: visible; }
+    .stage.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* macOS Terminal Card */
+    .terminal {
+      width: 100%; max-width: 520px; background: rgba(14, 15, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 40px rgba(244, 114, 182, 0.08);
+      backdrop-filter: blur(18px); overflow: hidden;
+    }
+    .term-bar {
+      display: flex; align-items: center; gap: 7px; padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+    .term-title { flex: 1; text-align: center; font-size: 11.5px; color: #8b949e; margin-right: 45px; }
+    .term-body { padding: 22px 22px 24px; font-size: 13.5px; line-height: 1.75; color: #d1d5db; }
+    .prompt { color: #a3e635; font-weight: 700; margin-right: 8px; }
+    .cmd-muted { color: #9ca3af; font-size: 12.5px; }
+    .cursor {
+      display: inline-block; width: 8px; height: 15px; background: #a3e635;
+      vertical-align: middle; margin-left: 4px; animation: blink 0.85s infinite;
+    }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+    .run-btn {
+      margin-top: 22px; width: 100%; padding: 12px 18px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #16a34a); border: none;
+      color: #041309; font-family: inherit; font-weight: 700; font-size: 13px;
+      letter-spacing: 0.6px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .run-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(34, 197, 94, 0.35); }
+
+    .local-picker {
+      display: none; margin-top: 14px; padding: 12px; border-radius: 10px;
+      border: 1px dashed rgba(255,255,255,0.22); text-align: center; font-size: 12px; color: #cbd5e1;
+    }
+    .local-picker label {
+      display: inline-block; margin-top: 8px; padding: 7px 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
+    }
+    .local-picker input { display: none; }
+
+    /* Portrait HUD (Top Caption + Bottom Continue) */
+    #portraitHud {
+      position: fixed; inset: 0; z-index: 8; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 26px 20px 30px; opacity: 0; transition: opacity 0.9s ease;
+    }
+    #portraitHud.visible { opacity: 1; }
+
+    .top-caption {
+      text-align: center; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+      background: rgba(5, 5, 7, 0.45); backdrop-filter: blur(8px);
+      padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
+      font-size: clamp(11.5px, 2.8vw, 13.5px); color: #f8fafc;
+      transition: opacity 0.6s ease;
+    }
+    .top-caption .accent { color: #f9a8d4; }
+
+    .hud-bottom {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      pointer-events: auto;
+    }
+    .next-btn {
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      background: rgba(255, 255, 255, 0.1); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(12px);
+      padding: 11px 24px; border-radius: 999px; font-family: inherit; font-size: 12.5px;
+      letter-spacing: 0.5px; cursor: pointer; transition: all 0.5s ease;
+    }
+    .next-btn.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .next-btn:hover { background: #fff; color: #050507; box-shadow: 0 0 28px rgba(255,255,255,0.35); }
+
+    /* Proposal Terminal Content */
+    .confession-log { min-height: 115px; display: flex; flex-direction: column; gap: 10px; }
+    .log-line { opacity: 0; transform: translateY(6px); animation: lineIn 0.55s ease forwards; }
+    @keyframes lineIn { to { opacity: 1; transform: translateY(0); } }
+
+    .big-ask {
+      margin-top: 22px; text-align: center; opacity: 0; transform: scale(0.95);
+      transition: all 0.8s ease; display: none;
+    }
+    .big-ask.show { display: block; opacity: 1; transform: scale(1); }
+    .ascii-heart {
+      font-size: 10px; line-height: 1.1; color: #fb7185; margin-bottom: 14px;
+      white-space: pre; text-shadow: 0 0 14px rgba(251, 113, 133, 0.65);
+    }
+    .big-ask h1 {
+      font-family: 'Playfair Display', serif; font-size: clamp(1.75rem, 5vw, 2.3rem);
+      color: #fff; font-weight: 600; margin-bottom: 6px;
+      text-shadow: 0 0 26px rgba(244, 114, 182, 0.45);
+    }
+    .big-ask .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 22px; }
+
+    .choice-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-yes {
+      padding: 12px 28px; border-radius: 999px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff;
+      font-family: inherit; font-weight: 700; font-size: 13px;
+      box-shadow: 0 10px 30px rgba(225, 29, 72, 0.45); transition: transform 0.2s;
+    }
+    .btn-yes:hover { transform: scale(1.05); }
+    .btn-call {
+      padding: 12px 20px; border-radius: 999px; cursor: pointer;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      color: #f3f4f6; font-family: inherit; font-size: 12.5px; transition: background 0.2s;
+    }
+    .btn-call:hover { background: rgba(255,255,255,0.16); }
+
+    .final-reply {
+      display: none; text-align: center; padding: 14px 4px 4px;
+      animation: lineIn 0.7s ease forwards;
+    }
+    .final-reply.show { display: block; }
+    .final-reply h2 {
+      font-family: 'Playfair Display', serif; font-size: 1.9rem; color: #fda4af; margin-bottom: 10px;
+    }
+    .final-reply p { font-size: 13px; color: #e2e8f0; line-height: 1.7; }
+    .view-portrait-btn {
+      margin-top: 18px; background: transparent; border: 1px solid rgba(255,255,255,0.22);
+      color: #cbd5e1; padding: 8px 16px; border-radius: 999px; font-family: inherit;
+      font-size: 11.5px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="asciiCanvas"></canvas>
+
+  <!-- STAGE 1: 2AM TERMINAL INTRO -->
+  <div class="stage active" id="introStage">
+    <div class="terminal">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title">~/my-brain-at-2am</span>
+      </div>
+      <div class="term-body">
+        <div><span class="prompt">$</span><span id="introTyped"></span><span class="cursor"></span></div>
+        <div class="cmd-muted" id="introStatus" style="margin-top: 8px; min-height: 22px;"></div>
+
+        <div class="local-picker" id="localPicker">
+          <div>Testing locally? Select her photo to preview right here:</div>
+          <label for="fileInput">Choose photo.jpg</label>
+          <input type="file" id="fileInput" accept="image/*" />
+        </div>
+
+        <button class="run-btn" id="runBtn">Run Program ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2: PORTRAIT HUD -->
+  <div id="portraitHud">
+    <div class="top-caption" id="topCaption">My brain at 2am: <span class="accent">let's do something unnecessary...</span></div>
+    <div class="hud-bottom">
+      <button class="next-btn" id="nextBtn">There's one more thing →</button>
+    </div>
+  </div>
+
+  <!-- STAGE 3: PROPOSAL TERMINAL -->
+  <div class="stage hidden" id="proposalStage">
+    <div class="terminal">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title">~/for-priyansi — final_output</span>
+      </div>
+      <div class="term-body">
+        <div class="confession-log" id="confessionLog"></div>
+
+        <div class="big-ask" id="bigAsk">
+          <div class="ascii-heart">  .:::.   .:::.
+ :::::::.:::::::
+ :::::::::::::::
+ ':::::::::::::'
+   ':::::::::'
+     ':::::'
+       ':'</div>
+          <h1 id="askHeading">Will you be mine, Priyansi?</h1>
+          <div class="sub">No rush, no pressure — just my honest heart.</div>
+          <div class="choice-row">
+            <button class="btn-yes" id="yesBtn">Yes ❤️</button>
+            <button class="btn-call" id="callBtn">Ask me on call right now 📞</button>
+          </div>
+        </div>
+
+        <div class="final-reply" id="finalReply">
+          <h2 id="replyTitle">Best line of code I ever wrote ❤️</h2>
+          <p id="replyText"></p>
+          <button class="view-portrait-btn" id="backToPortraitBtn">View ASCII Portrait Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CUSTOMIZE EVERYTHING HERE
+    // ==========================================
+    const CONFIG = {
+      photo: "photo.jpg",
+      introCommand: "./render_my_favorite_person.sh",
+      portraitCaptions: [
+        'My brain at 2am: <span class="accent">let\'s do something unnecessary...</span>',
+        'And somehow, <span class="accent">it turned into my favorite view.</span>',
+        'Even in lines of code, <span class="accent">it\'s always you, Priyansi.</span>'
+      ],
+      confessionLines: [
+        "> compiling everything I’ve been wanting to tell you...",
+        "Honestly, I didn't build this just to show off some 2 AM code.",
+        "Somewhere between all our conversations, laughs, and late-night calls, you became my favorite part of every single day.",
+        "I don't just want to be the guy who makes websites for you — I want to be yours."
+      ],
+      question: "Will you be mine, Priyansi?",
+      yesReply: "You just made me the happiest guy alive, Love. Call me right now so I can hear you smile. ❤️",
+      callReply: "Pick up the phone then — I'm literally waiting to ask you properly right now. 📞❤️"
+    };
+
+    // ==========================================
+    // ASCII PORTRAIT ENGINE
+    // ==========================================
+    const CHARS = " .,:;i1tfLCG08@";
+    const SCRAMBLE = "01@#$%&*+=-:/\\<>[]{}abcdefghijklmnopqrstuvwxyz";
+
+    const canvas = document.getElementById("asciiCanvas");
+    const ctx = canvas.getContext("2d");
+    const bakedCanvas = document.createElement("canvas");
+    const bakedCtx = bakedCanvas.getContext("2d");
+
+    let particles = [];
+    let fontStr = "";
+    let cellW = 8, cellH = 12;
+    let animStart = 0;
+    let isAssembled = false;
+    let isRunning = false;
+    let loadedImg = null;
+    let pointer = { x: -9999, y: -9999, active: false };
+
+    function prepareImage(img) {
+      try {
+        const test = document.createElement("canvas");
+        test.width = 2; test.height = 2;
+        const tCtx = test.getContext("2d");
+        tCtx.drawImage(img, 0, 0, 2, 2);
+        tCtx.getImageData(0, 0, 2, 2);
+        loadedImg = img;
+        document.getElementById("introStatus").textContent = "✓ Ready to run.";
+        document.getElementById("localPicker").style.display = "none";
+      } catch (err) {
+        document.getElementById("introStatus").textContent = "Local file preview detected.";
+        document.getElementById("localPicker").style.display = "block";
+      }
+    }
+
+    const defaultImg = new Image();
+    defaultImg.onload = () => prepareImage(defaultImg);
+    defaultImg.onerror = () => {
+      document.getElementById("introStatus").textContent = "photo.jpg not found in folder yet.";
+      document.getElementById("localPicker").style.display = "block";
+    };
+    defaultImg.src = CONFIG.photo;
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => prepareImage(img);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function buildParticles() {
+      if (!loadedImg) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bakedCanvas.width = canvas.width;
+      bakedCanvas.height = canvas.height;
+      bakedCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isMobile = W < 640;
+      const cols = isMobile ? 76 : 112;
+      const charAspect = 0.58;
+
+      const imgAspect = loadedImg.width / loadedImg.height;
+      const maxW = W * (isMobile ? 0.94 : 0.78);
+      const maxH = H * 0.84;
+
+      let drawW = maxW;
+      let drawH = drawW / imgAspect;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * imgAspect;
+      }
+
+      cellW = drawW / cols;
+      cellH = cellW / charAspect;
+      const rows = Math.max(10, Math.floor(drawH / cellH));
+      const actualH = rows * cellH;
+      const offsetX = (W - drawW) / 2;
+      const offsetY = (H - actualH) / 2;
+
+      const sample = document.createElement("canvas");
+      sample.width = cols;
+      sample.height = rows;
+      const sCtx = sample.getContext("2d");
+      sCtx.drawImage(loadedImg, 0, 0, cols, rows);
+      const data = sCtx.getImageData(0, 0, cols, rows).data;
+
+      fontStr = `700 ${Math.max(7, cellH * 1.05).toFixed(1)}px 'JetBrains Mono', monospace`;
+      particles = [];
+
+      const cx = W / 2;
+      const cy = H / 2;
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 100) continue;
+
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum < 15) continue;
+
+          const boost = 1.18;
+          const cr = Math.min(255, Math.round(r * boost));
+          const cg = Math.min(255, Math.round(g * boost));
+          const cb = Math.min(255, Math.round(b * boost));
+
+          const charIdx = Math.min(CHARS.length - 1, Math.floor((lum / 255) * CHARS.length));
+          const targetX = offsetX + x * cellW;
+          const targetY = offsetY + y * cellH;
+
+          const startX = cx + (Math.random() - 0.5) * (drawW * 0.26);
+          const startY = offsetY + Math.random() * actualH;
+          const distRatio = Math.hypot(targetX - cx, targetY - cy) / Math.max(W, H);
+
+          particles.push({
+            tx: targetX, ty: targetY,
+            sx: startX, sy: startY,
+            char: CHARS[charIdx],
+            color: `rgb(${cr},${cg},${cb})`,
+            delay: distRatio * 900 + Math.random() * 450,
+            dur: 1700 + Math.random() * 900
+          });
+        }
+      }
+
+      bakedCtx.fillStyle = "#050507";
+      bakedCtx.fillRect(0, 0, W, H);
+      bakedCtx.font = fontStr;
+      bakedCtx.textBaseline = "top";
+      for (const p of particles) {
+        bakedCtx.fillStyle = p.color;
+        bakedCtx.fillText(p.char, p.tx, p.ty);
+      }
+    }
+
+    function easeOutExpo(t) {
+      return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    }
+
+    function renderLoop(now) {
+      if (!isRunning) return;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const elapsed = now - animStart;
+
+      if (!isAssembled) {
+        ctx.fillStyle = "#050507";
+        ctx.fillRect(0, 0, W, H);
+        ctx.font = fontStr;
+        ctx.textBaseline = "top";
+
+        let allDone = true;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const tRaw = (elapsed - p.delay) / p.dur;
+          if (tRaw < 0) {
+            allDone = false;
+            if (Math.random() < 0.35) {
+              ctx.fillStyle = p.color;
+              ctx.fillText(SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0], p.sx, p.sy);
+            }
+            continue;
+          }
+          if (tRaw < 1) allDone = false;
+          const e = easeOutExpo(Math.min(1, tRaw));
+          const x = p.sx + (p.tx - p.sx) * e;
+          const y = p.sy + (p.ty - p.sy) * e;
+          const glyph = (tRaw < 0.85 && Math.random() < 0.35)
+            ? SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0]
+            : p.char;
+          ctx.fillStyle = p.color;
+          ctx.fillText(glyph, x, y);
+        }
+        if (allDone) isAssembled = true;
+      } else {
+        ctx.drawImage(bakedCanvas, 0, 0, W, H);
+        ctx.font = fontStr;
+        ctx.textBaseline = "top";
+
+        const shimmerCount = Math.min(90, Math.floor(particles.length * 0.014));
+        for (let k = 0; k < shimmerCount; k++) {
+          const p = particles[(Math.random() * particles.length) | 0];
+          ctx.fillStyle = "#050507";
+          ctx.fillRect(p.tx, p.ty, cellW + 1, cellH + 1);
+          ctx.fillStyle = p.color;
+          ctx.fillText(SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0], p.tx, p.ty);
+        }
+
+        if (pointer.active) {
+          const radius = 58;
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const dx = p.tx - pointer.x;
+            const dy = p.ty - pointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < radius * radius) {
+              const d = Math.sqrt(d2) || 1;
+              const push = (1 - d / radius) * 14;
+              ctx.fillStyle = "#050507";
+              ctx.fillRect(p.tx, p.ty, cellW + 1, cellH + 1);
+              ctx.fillStyle = "#ffffff";
+              ctx.fillText(
+                SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0],
+                p.tx + (dx / d) * push,
+                p.ty + (dy / d) * push
+              );
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    window.addEventListener("mousemove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; });
+    window.addEventListener("mouseleave", () => { pointer.active = false; });
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; pointer.active = true; }
+    }, { passive: true });
+    window.addEventListener("touchend", () => { pointer.active = false; });
+    window.addEventListener("resize", () => { if (isRunning) buildParticles(); });
+
+    // ==========================================
+    // STAGE 1: INTRO TERMINAL TYPING
+    // ==========================================
+    (async function typeIntro() {
+      const el = document.getElementById("introTyped");
+      for (const ch of CONFIG.introCommand) {
+        el.textContent += ch;
+        await new Promise(r => setTimeout(r, 42));
+      }
+    })();
+
+    // Start the show
+    document.getElementById("runBtn").onclick = () => {
+      if (!loadedImg) {
+        document.getElementById("localPicker").style.display = "block";
+        document.getElementById("introStatus").textContent = "Pick a photo above first to start!";
+        return;
+      }
+
+      document.getElementById("introStage").classList.replace("active", "hidden");
+
+      buildParticles();
+      isRunning = true;
+      isAssembled = false;
+      animStart = performance.now();
+      requestAnimationFrame(renderLoop);
+
+      const hud = document.getElementById("portraitHud");
+      const cap = document.getElementById("topCaption");
+      setTimeout(() => hud.classList.add("visible"), 500);
+
+      setTimeout(() => {
+        cap.style.opacity = "0";
+        setTimeout(() => { cap.innerHTML = CONFIG.portraitCaptions[1]; cap.style.opacity = "1"; }, 550);
+      }, 3600);
+
+      setTimeout(() => {
+        cap.style.opacity = "0";
+        setTimeout(() => { cap.innerHTML = CONFIG.portraitCaptions[2]; cap.style.opacity = "1"; }, 550);
+      }, 7200);
+
+      setTimeout(() => {
+        document.getElementById("nextBtn").classList.add("show");
+      }, 8800);
+    };
+
+    // ==========================================
+    // STAGE 3: PROPOSAL SEQUENCE
+    // ==========================================
+    document.getElementById("askHeading").textContent = CONFIG.question;
+
+    document.getElementById("nextBtn").onclick = async () => {
+      document.getElementById("portraitHud").classList.remove("visible");
+      canvas.classList.add("dimmed");
+      const propStage = document.getElementById("proposalStage");
+      propStage.classList.replace("hidden", "active");
+
+      const log = document.getElementById("confessionLog");
+      log.innerHTML = "";
+
+      for (const line of CONFIG.confessionLines) {
+        const div = document.createElement("div");
+        div.className = "log-line";
+        div.innerHTML = line.startsWith(">")
+          ? `<span style="color:#a3e635">${line}</span>`
+          : line;
+        log.appendChild(div);
+        await new Promise(r => setTimeout(r, 1700));
+      }
+
+      document.getElementById("bigAsk").classList.add("show");
+    };
+
+    function celebrate(title, text) {
+      document.getElementById("bigAsk").style.display = "none";
+      document.getElementById("replyTitle").textContent = title;
+      document.getElementById("replyText").textContent = text;
+      document.getElementById("finalReply").classList.add("show");
+
+      const end = Date.now() + 2200;
+      (function burst() {
+        confetti({
+          particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.7 },
+          colors: ["#fb7185", "#f472b6", "#fde047", "#ffffff"]
+        });
+        confetti({
+          particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.7 },
+          colors: ["#fb7185", "#f472b6", "#fde047", "#ffffff"]
+        });
+        if (Date.now() < end) requestAnimationFrame(burst);
+      })();
+    }
+
+    document.getElementById("yesBtn").onclick = () =>
+      celebrate("Best line of code I ever wrote ❤️", CONFIG.yesReply);
+
+    document.getElementById("callBtn").onclick = () =>
+      celebrate("Calling you right now 📞❤️", CONFIG.callReply);
+
+    document.getElementById("backToPortraitBtn").onclick = () => {
+      document.getElementById("proposalStage").classList.replace("active", "hidden");
+      canvas.classList.remove("dimmed");
+      document.getElementById("portraitHud").classList.add("visible");
+    };
+  </script>
+</body>
+</html>
