@@ -4,268 +4,400 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>~/for-priyansi</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  <title>For Priyansi ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      width: 100%; height: 100%; background: #050507; color: #f3f4f6;
-      font-family: 'JetBrains Mono', monospace; overflow: hidden;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 45%, #120b14 0%, #06060a 65%, #030305 100%);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fullscreen ASCII Canvas */
+    /* Ambient Floating Bokeh Canvas */
+    #bokehCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 1; pointer-events: none;
+    }
+
+    /* Interactive 3D Portrait Viewport */
+    #portraitStage {
+      position: fixed; inset: 0; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      perspective: 1200px;
+      transition: opacity 1.1s ease, filter 1.1s ease;
+    }
+    #portraitStage.dimmed {
+      opacity: 0.34;
+      filter: blur(2px) brightness(0.9);
+    }
     #asciiCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
-      transition: opacity 1.2s ease, filter 1.2s ease;
+      width: 100%; height: 100%;
+      display: block;
+      transform-style: preserve-3d;
+      will-change: transform;
     }
-    #asciiCanvas.dimmed { opacity: 0.2; filter: blur(2.5px); }
 
-    /* Center Overlay Wrapper */
-    .stage {
-      position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 20px;
-      pointer-events: none; transition: opacity 0.8s ease, visibility 0.8s ease;
+    /* Soft Cursor Halo */
+    #cursorGlow {
+      position: fixed; width: 340px; height: 340px; border-radius: 50%;
+      pointer-events: none; z-index: 3;
+      background: radial-gradient(circle, rgba(251, 113, 133, 0.14) 0%, rgba(253, 224, 71, 0.05) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      opacity: 0; transition: opacity 0.6s ease;
+      mix-blend-mode: screen;
     }
-    .stage.active { pointer-events: auto; opacity: 1; visibility: visible; }
-    .stage.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    /* macOS Terminal Card */
-    .terminal {
-      width: 100%; max-width: 520px; background: rgba(14, 15, 20, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 40px rgba(244, 114, 182, 0.08);
-      backdrop-filter: blur(18px); overflow: hidden;
+    /* Overlay Screens */
+    .screen {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease, transform 0.9s ease;
     }
-    .term-bar {
-      display: flex; align-items: center; gap: 7px; padding: 11px 14px;
-      background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    .screen.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.03);
     }
-    .dot { width: 11px; height: 11px; border-radius: 50%; }
-    .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
-    .term-title { flex: 1; text-align: center; font-size: 11.5px; color: #8b949e; margin-right: 45px; }
-    .term-body { padding: 22px 22px 24px; font-size: 13.5px; line-height: 1.75; color: #d1d5db; }
-    .prompt { color: #a3e635; font-weight: 700; margin-right: 8px; }
-    .cmd-muted { color: #9ca3af; font-size: 12.5px; }
-    .cursor {
-      display: inline-block; width: 8px; height: 15px; background: #a3e635;
-      vertical-align: middle; margin-left: 4px; animation: blink 0.85s infinite;
-    }
-    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
 
-    .run-btn {
-      margin-top: 22px; width: 100%; padding: 12px 18px; border-radius: 10px;
-      background: linear-gradient(135deg, #22c55e, #16a34a); border: none;
-      color: #041309; font-family: inherit; font-weight: 700; font-size: 13px;
-      letter-spacing: 0.6px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    /* SCENE 1: VELVET INTRO */
+    .intro-card {
+      max-width: 500px; width: 100%; text-align: center;
+      padding: 42px 32px; border-radius: 28px;
+      background: rgba(18, 13, 22, 0.62);
+      border: 1px solid rgba(255, 228, 230, 0.14);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
     }
-    .run-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(34, 197, 94, 0.35); }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 3.5px; text-transform: uppercase;
+      color: #fda4af; margin-bottom: 14px; font-weight: 600;
+    }
+    .intro-card h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 5vw, 3.3rem);
+      font-weight: 600; line-height: 1.12; color: #fff1f2;
+      margin-bottom: 14px;
+    }
+    .intro-card p {
+      font-size: 14.5px; line-height: 1.75; color: #cbd5e1;
+      max-width: 390px; margin: 0 auto 28px;
+    }
+
+    .primary-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 34px; border-radius: 999px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      color: #fff; font-family: inherit; font-size: 14px; font-weight: 600;
+      letter-spacing: 0.4px;
+      box-shadow: 0 14px 36px rgba(225, 29, 72, 0.42), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .primary-pill:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 44px rgba(225, 29, 72, 0.58);
+    }
 
     .local-picker {
-      display: none; margin-top: 14px; padding: 12px; border-radius: 10px;
-      border: 1px dashed rgba(255,255,255,0.22); text-align: center; font-size: 12px; color: #cbd5e1;
+      display: none; margin-top: 18px; padding: 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(253, 164, 175, 0.35);
+      font-size: 12.5px; color: #e2e8f0;
     }
     .local-picker label {
-      display: inline-block; margin-top: 8px; padding: 7px 14px; border-radius: 8px;
-      background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;
+      display: inline-block; margin-top: 8px; padding: 7px 16px; border-radius: 999px;
+      background: rgba(251, 113, 133, 0.2); border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #ffe4e6; cursor: pointer; font-weight: 500;
     }
     .local-picker input { display: none; }
 
-    /* Portrait HUD (Top Caption + Bottom Continue) */
+    /* SCENE 2: PORTRAIT HUD (Bottom Whisper + Continue) */
     #portraitHud {
       position: fixed; inset: 0; z-index: 8; pointer-events: none;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: 26px 20px 30px; opacity: 0; transition: opacity 0.9s ease;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 28px 20px 34px;
+      opacity: 0; transition: opacity 1s ease;
     }
     #portraitHud.visible { opacity: 1; }
 
-    .top-caption {
-      text-align: center; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
-      background: rgba(5, 5, 7, 0.45); backdrop-filter: blur(8px);
-      padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
-      font-size: clamp(11.5px, 2.8vw, 13.5px); color: #f8fafc;
-      transition: opacity 0.6s ease;
+    .whisper-box {
+      max-width: 640px; text-align: center;
+      padding: 14px 26px; border-radius: 999px;
+      background: rgba(8, 7, 13, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      margin-bottom: 16px;
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
-    .top-caption .accent { color: #f9a8d4; }
+    .whisper-box p {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+      color: #fff1f2;
+      letter-spacing: 0.2px;
+    }
 
-    .hud-bottom {
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    .continue-btn {
       pointer-events: auto;
+      opacity: 0; transform: translateY(12px);
+      padding: 12px 28px; border-radius: 999px;
+      background: rgba(255, 241, 242, 0.12);
+      border: 1px solid rgba(253, 164, 175, 0.45);
+      color: #fff1f2; font-family: inherit; font-size: 13px; font-weight: 500;
+      backdrop-filter: blur(14px); cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: all 0.5s ease;
     }
-    .next-btn {
-      opacity: 0; transform: translateY(10px); pointer-events: none;
-      background: rgba(255, 255, 255, 0.1); color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(12px);
-      padding: 11px 24px; border-radius: 999px; font-family: inherit; font-size: 12.5px;
-      letter-spacing: 0.5px; cursor: pointer; transition: all 0.5s ease;
+    .continue-btn.show { opacity: 1; transform: translateY(0); }
+    .continue-btn:hover {
+      background: #fb7185; border-color: #fb7185; color: #fff;
+      box-shadow: 0 12px 34px rgba(251, 113, 133, 0.45);
     }
-    .next-btn.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .next-btn:hover { background: #fff; color: #050507; box-shadow: 0 0 28px rgba(255,255,255,0.35); }
 
-    /* Proposal Terminal Content */
-    .confession-log { min-height: 115px; display: flex; flex-direction: column; gap: 10px; }
-    .log-line { opacity: 0; transform: translateY(6px); animation: lineIn 0.55s ease forwards; }
-    @keyframes lineIn { to { opacity: 1; transform: translateY(0); } }
+    /* SCENE 3: FROSTED GLASS LOVE LETTER & PROPOSAL */
+    .letter-card {
+      max-width: 560px; width: 100%;
+      padding: 36px 34px; border-radius: 28px;
+      background: rgba(16, 12, 20, 0.74);
+      border: 1px solid rgba(253, 164, 175, 0.22);
+      box-shadow: 0 32px 95px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(24px);
+      max-height: 88vh; overflow-y: auto;
+    }
+    .letter-card::-webkit-scrollbar { width: 0; }
 
-    .big-ask {
-      margin-top: 22px; text-align: center; opacity: 0; transform: scale(0.95);
-      transition: all 0.8s ease; display: none;
+    .letter-salutation {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-size: 2rem; color: #fda4af;
+      margin-bottom: 16px;
     }
-    .big-ask.show { display: block; opacity: 1; transform: scale(1); }
-    .ascii-heart {
-      font-size: 10px; line-height: 1.1; color: #fb7185; margin-bottom: 14px;
-      white-space: pre; text-shadow: 0 0 14px rgba(251, 113, 133, 0.65);
+    .letter-lines {
+      display: flex; flex-direction: column; gap: 14px;
+      font-size: 14.5px; line-height: 1.8; color: #e2e8f0;
     }
-    .big-ask h1 {
-      font-family: 'Playfair Display', serif; font-size: clamp(1.75rem, 5vw, 2.3rem);
-      color: #fff; font-weight: 600; margin-bottom: 6px;
-      text-shadow: 0 0 26px rgba(244, 114, 182, 0.45);
+    .letter-line {
+      opacity: 0; transform: translateY(10px);
+      animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .big-ask .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 22px; }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-    .choice-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .btn-yes {
-      padding: 12px 28px; border-radius: 999px; border: none; cursor: pointer;
-      background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff;
-      font-family: inherit; font-weight: 700; font-size: 13px;
-      box-shadow: 0 10px 30px rgba(225, 29, 72, 0.45); transition: transform 0.2s;
+    .proposal-box {
+      display: none; margin-top: 26px; padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      opacity: 0; transform: translateY(12px);
+      transition: all 0.9s ease;
     }
-    .btn-yes:hover { transform: scale(1.05); }
-    .btn-call {
-      padding: 12px 20px; border-radius: 999px; cursor: pointer;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
-      color: #f3f4f6; font-family: inherit; font-size: 12.5px; transition: background 0.2s;
+    .proposal-box.show {
+      display: block; opacity: 1; transform: translateY(0);
     }
-    .btn-call:hover { background: rgba(255,255,255,0.16); }
+    .proposal-box h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4.5vw, 2.65rem);
+      font-weight: 600; color: #fff;
+      margin-bottom: 8px;
+      text-shadow: 0 0 30px rgba(251, 113, 133, 0.45);
+    }
+    .proposal-sub {
+      font-size: 13px; color: #cbd5e1; margin-bottom: 22px; font-style: italic;
+    }
 
-    .final-reply {
-      display: none; text-align: center; padding: 14px 4px 4px;
-      animation: lineIn 0.7s ease forwards;
+    .btn-group {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
     }
-    .final-reply.show { display: block; }
-    .final-reply h2 {
-      font-family: 'Playfair Display', serif; font-size: 1.9rem; color: #fda4af; margin-bottom: 10px;
+    .secondary-pill {
+      padding: 13px 24px; border-radius: 999px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc; font-family: inherit; font-size: 13.5px; font-weight: 500;
+      transition: background 0.25s, transform 0.25s;
     }
-    .final-reply p { font-size: 13px; color: #e2e8f0; line-height: 1.7; }
-    .view-portrait-btn {
-      margin-top: 18px; background: transparent; border: 1px solid rgba(255,255,255,0.22);
-      color: #cbd5e1; padding: 8px 16px; border-radius: 999px; font-family: inherit;
-      font-size: 11.5px; cursor: pointer;
+    .secondary-pill:hover {
+      background: rgba(255, 255, 255, 0.14); transform: translateY(-2px);
+    }
+
+    .celebration-card {
+      display: none; text-align: center; padding: 12px 4px;
+      animation: fadeUp 0.8s ease forwards;
+    }
+    .celebration-card.show { display: block; }
+    .celebration-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4.5vw, 2.6rem);
+      color: #fda4af; margin-bottom: 12px;
+    }
+    .celebration-card p {
+      font-size: 14.5px; line-height: 1.8; color: #f1f5f9;
+      max-width: 430px; margin: 0 auto 22px;
+    }
+
+    @media (max-width: 640px) {
+      .intro-card, .letter-card { padding: 28px 22px; border-radius: 22px; }
+      .whisper-box { border-radius: 18px; padding: 12px 18px; }
     }
   </style>
 </head>
 <body>
 
-  <canvas id="asciiCanvas"></canvas>
+  <canvas id="bokehCanvas"></canvas>
+  <div id="cursorGlow"></div>
 
-  <!-- STAGE 1: 2AM TERMINAL INTRO -->
-  <div class="stage active" id="introStage">
-    <div class="terminal">
-      <div class="term-bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="term-title">~/my-brain-at-2am</span>
-      </div>
-      <div class="term-body">
-        <div><span class="prompt">$</span><span id="introTyped"></span><span class="cursor"></span></div>
-        <div class="cmd-muted" id="introStatus" style="margin-top: 8px; min-height: 22px;"></div>
+  <!-- FULL-VIEWPORT 3D INTERACTIVE PORTRAIT -->
+  <div id="portraitStage">
+    <canvas id="asciiCanvas"></canvas>
+  </div>
 
-        <div class="local-picker" id="localPicker">
-          <div>Testing locally? Select her photo to preview right here:</div>
-          <label for="fileInput">Choose photo.jpg</label>
-          <input type="file" id="fileInput" accept="image/*" />
-        </div>
+  <!-- SCENE 1: VELVET INTRO -->
+  <div class="screen" id="introScreen">
+    <div class="intro-card">
+      <div class="eyebrow">Made Just For You</div>
+      <h1>For Priyansi ✨</h1>
+      <p>I put together a million tiny pieces of light to show you my favorite view in the entire world.</p>
 
-        <button class="run-btn" id="runBtn">Run Program ▶</button>
+      <button class="primary-pill" id="openBtn">Open Your Surprise ❤️</span></button>
+
+      <div class="local-picker" id="localPicker">
+        <div>Previewing on your laptop? Pick her photo to test right now:</div>
+        <label for="fileInput">Select photo.jpg</label>
+        <input type="file" id="fileInput" accept="image/*" />
       </div>
     </div>
   </div>
 
-  <!-- STAGE 2: PORTRAIT HUD -->
+  <!-- SCENE 2: POETIC WHISPERS OVER PORTRAIT -->
   <div id="portraitHud">
-    <div class="top-caption" id="topCaption">My brain at 2am: <span class="accent">let's do something unnecessary...</span></div>
-    <div class="hud-bottom">
-      <button class="next-btn" id="nextBtn">There's one more thing →</button>
+    <div class="whisper-box" id="whisperBox">
+      <p id="whisperText">Out of every face in this world, yours is the only one my eyes ever look for.</p>
     </div>
+    <button class="continue-btn" id="continueBtn">Read What's In My Heart →</button>
   </div>
 
-  <!-- STAGE 3: PROPOSAL TERMINAL -->
-  <div class="stage hidden" id="proposalStage">
-    <div class="terminal">
-      <div class="term-bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="term-title">~/for-priyansi — final_output</span>
-      </div>
-      <div class="term-body">
-        <div class="confession-log" id="confessionLog"></div>
+  <!-- SCENE 3: LOVE LETTER & PROPOSAL -->
+  <div class="screen hidden" id="proposalScreen">
+    <div class="letter-card">
+      <div id="letterContent">
+        <div class="letter-salutation">Dearest Priyansi,</div>
+        <div class="letter-lines" id="letterLines"></div>
 
-        <div class="big-ask" id="bigAsk">
-          <div class="ascii-heart">  .:::.   .:::.
- :::::::.:::::::
- :::::::::::::::
- ':::::::::::::'
-   ':::::::::'
-     ':::::'
-       ':'</div>
-          <h1 id="askHeading">Will you be mine, Priyansi?</h1>
-          <div class="sub">No rush, no pressure — just my honest heart.</div>
-          <div class="choice-row">
-            <button class="btn-yes" id="yesBtn">Yes ❤️</button>
-            <button class="btn-call" id="callBtn">Ask me on call right now 📞</button>
+        <div class="proposal-box" id="proposalBox">
+          <h2 id="proposalQuestion">Will you be mine, Priyansi?</h2>
+          <div class="proposal-sub">Not just for today—for every laugh, every dream, and every chapter ahead.</div>
+          <div class="btn-group">
+            <button class="primary-pill" id="yesBtn">Yes, a thousand times ❤️</button>
+            <button class="secondary-pill" id="callBtn">Ask me on call right now 📞</button>
           </div>
         </div>
+      </div>
 
-        <div class="final-reply" id="finalReply">
-          <h2 id="replyTitle">Best line of code I ever wrote ❤️</h2>
-          <p id="replyText"></p>
-          <button class="view-portrait-btn" id="backToPortraitBtn">View ASCII Portrait Again</button>
-        </div>
+      <div class="celebration-card" id="celebrationCard">
+        <h2 id="celTitle">You just made my whole world ❤️</h2>
+        <p id="celBody"></p>
+        <button class="secondary-pill" id="replayBtn">Watch Your Portrait Again ✨</button>
       </div>
     </div>
   </div>
 
   <script>
     // ==========================================
-    // CUSTOMIZE EVERYTHING HERE
+    // PERSONALIZE YOUR WORDS HERE
     // ==========================================
     const CONFIG = {
       photo: "photo.jpg",
-      introCommand: "./render_my_favorite_person.sh",
-      portraitCaptions: [
-        'My brain at 2am: <span class="accent">let\'s do something unnecessary...</span>',
-        'And somehow, <span class="accent">it turned into my favorite view.</span>',
-        'Even in lines of code, <span class="accent">it\'s always you, Priyansi.</span>'
+      whispers: [
+        "Out of every face in this world, yours is the only one my eyes ever look for.",
+        "Every smile of yours feels like home, Priyansi.",
+        "Even made of a thousand tiny lights, you're still the brightest thing I've ever seen."
       ],
-      confessionLines: [
-        "> compiling everything I’ve been wanting to tell you...",
-        "Honestly, I didn't build this just to show off some 2 AM code.",
-        "Somewhere between all our conversations, laughs, and late-night calls, you became my favorite part of every single day.",
-        "I don't just want to be the guy who makes websites for you — I want to be yours."
+      letterParagraphs: [
+        "I didn't make this just to create something pretty—I made it because ordinary words never feel big enough when it comes to you.",
+        "Somewhere between all our random talks, late-night laughs, and the effortless comfort of having you around, you quietly became my favorite part of every single day.",
+        "You bring warmth into every moment without even trying, and being with you feels like the easiest, most natural thing in the world."
       ],
-      question: "Will you be mine, Priyansi?",
-      yesReply: "You just made me the happiest guy alive, Love. Call me right now so I can hear you smile. ❤️",
-      callReply: "Pick up the phone then — I'm literally waiting to ask you properly right now. 📞❤️"
+      proposalQuestion: "Priyansi, will you be mine?",
+      yesMessage: "You just made me the happiest guy alive, Love. Call me right now so I can hear your voice and see that smile. ❤️",
+      callMessage: "Pick up the phone then—I'm already waiting to ask you properly in my own voice. 📞❤️"
     };
 
     // ==========================================
-    // ASCII PORTRAIT ENGINE
+    // 1. AMBIENT GOLDEN & ROSE BOKEH BACKGROUND
     // ==========================================
-    const CHARS = " .,:;i1tfLCG08@";
-    const SCRAMBLE = "01@#$%&*+=-:/\\<>[]{}abcdefghijklmnopqrstuvwxyz";
+    const bokehCanvas = document.getElementById("bokehCanvas");
+    const bCtx = bokehCanvas.getContext("2d");
+    let bokehOrbs = [];
 
+    function initBokeh() {
+      bokehCanvas.width = window.innerWidth;
+      bokehCanvas.height = window.innerHeight;
+      const count = window.innerWidth < 640 ? 22 : 38;
+      bokehOrbs = Array.from({ length: count }, () => ({
+        x: Math.random() * bokehCanvas.width,
+        y: Math.random() * bokehCanvas.height,
+        r: 1.2 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -0.15 - Math.random() * 0.35,
+        alpha: 0.15 + Math.random() * 0.45,
+        hue: Math.random() > 0.4 ? 345 : 38 // soft rose & champagne gold
+      }));
+    }
+    initBokeh();
+    window.addEventListener("resize", initBokeh);
+
+    (function animateBokeh() {
+      bCtx.clearRect(0, 0, bokehCanvas.width, bokehCanvas.height);
+      for (const o of bokehOrbs) {
+        o.x += o.vx;
+        o.y += o.vy;
+        if (o.y < -10) { o.y = bokehCanvas.height + 10; o.x = Math.random() * bokehCanvas.width; }
+        if (o.x < -10) o.x = bokehCanvas.width + 10;
+        if (o.x > bokehCanvas.width + 10) o.x = -10;
+
+        bCtx.beginPath();
+        bCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        bCtx.fillStyle = `hsla(${o.hue}, 90%, 75%, ${o.alpha})`;
+        bCtx.shadowBlur = 12;
+        bCtx.shadowColor = `hsla(${o.hue}, 90%, 70%, 0.6)`;
+        bCtx.fill();
+      }
+      requestAnimationFrame(animateBokeh);
+    })();
+
+    // ==========================================
+    // 2. HIGH-DEF 3D GAZE-TRACKING PORTRAIT ENGINE
+    // ==========================================
+    const CHARS = " .,:;+*?%S#@";
+    const SPARK_CHARS = ".:+*#";
+
+    const portraitStage = document.getElementById("portraitStage");
     const canvas = document.getElementById("asciiCanvas");
     const ctx = canvas.getContext("2d");
-    const bakedCanvas = document.createElement("canvas");
-    const bakedCtx = bakedCanvas.getContext("2d");
+    const cursorGlow = document.getElementById("cursorGlow");
+
+    // 3 Pre-baked Depth Layers for 60fps 3D Gaze & Mouse Parallax
+    const layers = [
+      document.createElement("canvas"), // Layer 0: Shadows & outer hair (0.35x parallax)
+      document.createElement("canvas"), // Layer 1: Midtones & face contours (1.0x parallax)
+      document.createElement("canvas")  // Layer 2: Bright highlights, eyes & catchlights (1.85x parallax)
+    ];
+    const layerCtxs = layers.map(c => c.getContext("2d"));
 
     let particles = [];
     let fontStr = "";
-    let cellW = 8, cellH = 12;
+    let cellW = 6, cellH = 10;
     let animStart = 0;
     let isAssembled = false;
     let isRunning = false;
     let loadedImg = null;
-    let pointer = { x: -9999, y: -9999, active: false };
+
+    // Smooth Spring Mouse Coordinates (-1 to +1 normalized)
+    let targetNorm = { x: 0, y: 0 };
+    let currentNorm = { x: 0, y: 0 };
+    let pointerPx = { x: -9999, y: -9999, active: false };
 
     function prepareImage(img) {
       try {
@@ -275,10 +407,8 @@
         tCtx.drawImage(img, 0, 0, 2, 2);
         tCtx.getImageData(0, 0, 2, 2);
         loadedImg = img;
-        document.getElementById("introStatus").textContent = "✓ Ready to run.";
         document.getElementById("localPicker").style.display = "none";
       } catch (err) {
-        document.getElementById("introStatus").textContent = "Local file preview detected.";
         document.getElementById("localPicker").style.display = "block";
       }
     }
@@ -286,7 +416,6 @@
     const defaultImg = new Image();
     defaultImg.onload = () => prepareImage(defaultImg);
     defaultImg.onerror = () => {
-      document.getElementById("introStatus").textContent = "photo.jpg not found in folder yet.";
       document.getElementById("localPicker").style.display = "block";
     };
     defaultImg.src = CONFIG.photo;
@@ -303,7 +432,7 @@
       reader.readAsDataURL(file);
     });
 
-    function buildParticles() {
+    function buildPortrait() {
       if (!loadedImg) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = window.innerWidth;
@@ -313,28 +442,30 @@
       canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      bakedCanvas.width = canvas.width;
-      bakedCanvas.height = canvas.height;
-      bakedCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layers.forEach((c, idx) => {
+        c.width = canvas.width;
+        c.height = canvas.height;
+        layerCtxs[idx].setTransform(dpr, 0, 0, dpr, 0, 0);
+        layerCtxs[idx].clearRect(0, 0, W, H);
+      });
 
-      const isMobile = W < 640;
-      const cols = isMobile ? 76 : 112;
+      const isMobile = W < 680;
+      // High-resolution grid so her face is crisp & full-sized on laptops
+      const cols = isMobile ? 96 : 168;
       const charAspect = 0.58;
 
       const imgAspect = loadedImg.width / loadedImg.height;
-      const maxW = W * (isMobile ? 0.94 : 0.78);
-      const maxH = H * 0.84;
-
-      let drawW = maxW;
-      let drawH = drawW / imgAspect;
-      if (drawH > maxH) {
-        drawH = maxH;
-        drawW = drawH * imgAspect;
+      // Fill 94% of screen height on laptops so it looks big & commanding
+      let drawH = H * (isMobile ? 0.84 : 0.94);
+      let drawW = drawH * imgAspect;
+      if (drawW > W * 0.94) {
+        drawW = W * 0.94;
+        drawH = drawW / imgAspect;
       }
 
       cellW = drawW / cols;
       cellH = cellW / charAspect;
-      const rows = Math.max(10, Math.floor(drawH / cellH));
+      const rows = Math.max(12, Math.floor(drawH / cellH));
       const actualH = rows * cellH;
       const offsetX = (W - drawW) / 2;
       const offsetY = (H - actualH) / 2;
@@ -346,57 +477,74 @@
       sCtx.drawImage(loadedImg, 0, 0, cols, rows);
       const data = sCtx.getImageData(0, 0, cols, rows).data;
 
-      fontStr = `700 ${Math.max(7, cellH * 1.05).toFixed(1)}px 'JetBrains Mono', monospace`;
+      fontStr = `700 ${Math.max(6.5, cellH * 1.06).toFixed(1)}px 'JetBrains Mono', monospace`;
       particles = [];
+
+      layerCtxs.forEach(lCtx => {
+        lCtx.font = fontStr;
+        lCtx.textBaseline = "top";
+      });
 
       const cx = W / 2;
       const cy = H / 2;
 
       for (let y = 0; y < rows; y++) {
+        const ny = (y / rows) * 2 - 1; // -1 to 1
         for (let x = 0; x < cols; x++) {
+          const nx = (x / cols) * 2 - 1; // -1 to 1
           const i = (y * cols + x) * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-          if (a < 100) continue;
+          if (a < 90) continue;
 
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          if (lum < 15) continue;
+          // Smooth elliptical edge vignette so portrait blends into dark background on wide laptops
+          const radialDist = Math.sqrt(nx * nx * 0.95 + ny * ny * 0.85);
+          const vignette = Math.max(0, Math.min(1, 1.28 - Math.pow(radialDist, 2.4)));
+          if (vignette < 0.06) continue;
 
-          const boost = 1.18;
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) * vignette;
+          if (lum < 12) continue;
+
+          // Warm luminance boost so skin tones, eyes & highlights pop on dark velvet
+          const boost = 1.22;
           const cr = Math.min(255, Math.round(r * boost));
           const cg = Math.min(255, Math.round(g * boost));
           const cb = Math.min(255, Math.round(b * boost));
 
           const charIdx = Math.min(CHARS.length - 1, Math.floor((lum / 255) * CHARS.length));
-          const targetX = offsetX + x * cellW;
-          const targetY = offsetY + y * cellH;
+          const ch = CHARS[charIdx];
+          const tx = offsetX + x * cellW;
+          const ty = offsetY + y * cellH;
+          const color = `rgba(${cr},${cg},${cb},${Math.min(1, vignette * 1.15).toFixed(2)})`;
 
-          const startX = cx + (Math.random() - 0.5) * (drawW * 0.26);
-          const startY = offsetY + Math.random() * actualH;
-          const distRatio = Math.hypot(targetX - cx, targetY - cy) / Math.max(W, H);
+          // Assign to 3D Depth Layer based on luminance + upper-center facial focus
+          const faceFocus = Math.exp(-(nx * nx * 2.2 + (ny + 0.15) * (ny + 0.15) * 2.2));
+          const depthScore = (lum / 255) * 0.65 + faceFocus * 0.35;
+          const layerIdx = depthScore > 0.56 ? 2 : (depthScore > 0.32 ? 1 : 0);
+
+          // Draw into its pre-baked offscreen layer
+          layerCtxs[layerIdx].fillStyle = color;
+          layerCtxs[layerIdx].fillText(ch, tx, ty);
+
+          // Particle starting position (gentle swirl outward from center)
+          const angle = Math.atan2(ty - cy, tx - cx) + (Math.random() - 0.5) * 1.4;
+          const startRadius = 20 + Math.random() * 140;
+          const distRatio = Math.hypot(tx - cx, ty - cy) / Math.max(W, H);
 
           particles.push({
-            tx: targetX, ty: targetY,
-            sx: startX, sy: startY,
-            char: CHARS[charIdx],
-            color: `rgb(${cr},${cg},${cb})`,
-            delay: distRatio * 900 + Math.random() * 450,
-            dur: 1700 + Math.random() * 900
+            tx, ty,
+            sx: cx + Math.cos(angle) * startRadius,
+            sy: cy + Math.sin(angle) * startRadius,
+            char: ch,
+            color,
+            delay: distRatio * 750 + Math.random() * 400,
+            dur: 1650 + Math.random() * 750
           });
         }
       }
-
-      bakedCtx.fillStyle = "#050507";
-      bakedCtx.fillRect(0, 0, W, H);
-      bakedCtx.font = fontStr;
-      bakedCtx.textBaseline = "top";
-      for (const p of particles) {
-        bakedCtx.fillStyle = p.color;
-        bakedCtx.fillText(p.char, p.tx, p.ty);
-      }
     }
 
-    function easeOutExpo(t) {
-      return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
     }
 
     function renderLoop(now) {
@@ -405,185 +553,189 @@
       const H = window.innerHeight;
       const elapsed = now - animStart;
 
+      // Smooth spring interpolation for mouse/gaze tracking
+      currentNorm.x += (targetNorm.x - currentNorm.x) * 0.085;
+      currentNorm.y += (targetNorm.y - currentNorm.y) * 0.085;
+
+      // Subtle 3D tilt of the portrait stage following mouse
+      const rotY = currentNorm.x * 7.5;
+      const rotX = -currentNorm.y * 6.0;
+      canvas.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(1.03)`;
+
+      ctx.clearRect(0, 0, W, H);
+
       if (!isAssembled) {
-        ctx.fillStyle = "#050507";
-        ctx.fillRect(0, 0, W, H);
         ctx.font = fontStr;
         ctx.textBaseline = "top";
-
         let allDone = true;
+
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           const tRaw = (elapsed - p.delay) / p.dur;
           if (tRaw < 0) {
             allDone = false;
-            if (Math.random() < 0.35) {
-              ctx.fillStyle = p.color;
-              ctx.fillText(SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0], p.sx, p.sy);
-            }
             continue;
           }
           if (tRaw < 1) allDone = false;
-          const e = easeOutExpo(Math.min(1, tRaw));
+          const e = easeOutQuart(Math.min(1, tRaw));
           const x = p.sx + (p.tx - p.sx) * e;
           const y = p.sy + (p.ty - p.sy) * e;
-          const glyph = (tRaw < 0.85 && Math.random() < 0.35)
-            ? SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0]
-            : p.char;
           ctx.fillStyle = p.color;
-          ctx.fillText(glyph, x, y);
+          ctx.fillText(p.char, x, y);
         }
         if (allDone) isAssembled = true;
       } else {
-        ctx.drawImage(bakedCanvas, 0, 0, W, H);
-        ctx.font = fontStr;
-        ctx.textBaseline = "top";
+        // Subtle breathing motion + 3-Layer Depth Parallax (eyes & highlights follow mouse!)
+        const breathY = Math.sin(now * 0.0016) * 3.5;
+        const maxShiftX = W < 680 ? 10 : 20;
+        const maxShiftY = W < 680 ? 8 : 15;
 
-        const shimmerCount = Math.min(90, Math.floor(particles.length * 0.014));
-        for (let k = 0; k < shimmerCount; k++) {
-          const p = particles[(Math.random() * particles.length) | 0];
-          ctx.fillStyle = "#050507";
-          ctx.fillRect(p.tx, p.ty, cellW + 1, cellH + 1);
-          ctx.fillStyle = p.color;
-          ctx.fillText(SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0], p.tx, p.ty);
+        const shifts = [0.35, 1.0, 1.9]; // Layer 2 (eyes/highlights) tracks cursor strongest
+        for (let idx = 0; idx < 3; idx++) {
+          const ox = currentNorm.x * maxShiftX * shifts[idx];
+          const oy = currentNorm.y * maxShiftY * shifts[idx] + breathY * (0.5 + idx * 0.25);
+          ctx.drawImage(layers[idx], ox, oy, W, H);
         }
 
-        if (pointer.active) {
-          const radius = 58;
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            const dx = p.tx - pointer.x;
-            const dy = p.ty - pointer.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < radius * radius) {
-              const d = Math.sqrt(d2) || 1;
-              const push = (1 - d / radius) * 14;
-              ctx.fillStyle = "#050507";
-              ctx.fillRect(p.tx, p.ty, cellW + 1, cellH + 1);
-              ctx.fillStyle = "#ffffff";
-              ctx.fillText(
-                SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0],
-                p.tx + (dx / d) * push,
-                p.ty + (dy / d) * push
-              );
-            }
-          }
+        // Delicate living shimmer on random highlights
+        ctx.font = fontStr;
+        ctx.textBaseline = "top";
+        const shimmerCount = Math.min(75, Math.floor(particles.length * 0.006));
+        for (let k = 0; k < shimmerCount; k++) {
+          const p = particles[(Math.random() * particles.length) | 0];
+          const ox = currentNorm.x * maxShiftX * 1.4;
+          const oy = currentNorm.y * maxShiftY * 1.4 + breathY;
+          ctx.fillStyle = "rgba(255, 241, 242, 0.85)";
+          ctx.fillText(SPARK_CHARS[(Math.random() * SPARK_CHARS.length) | 0], p.tx + ox, p.ty + oy);
         }
       }
 
       requestAnimationFrame(renderLoop);
     }
 
-    window.addEventListener("mousemove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; });
-    window.addEventListener("mouseleave", () => { pointer.active = false; });
+    // Track Mouse & Touch for Gaze / Parallax & Soft Spotlight
+    function updatePointer(clientX, clientY) {
+      pointerPx.x = clientX;
+      pointerPx.y = clientY;
+      pointerPx.active = true;
+      targetNorm.x = (clientX / window.innerWidth) * 2 - 1;
+      targetNorm.y = (clientY / window.innerHeight) * 2 - 1;
+      cursorGlow.style.left = clientX + "px";
+      cursorGlow.style.top = clientY + "px";
+      cursorGlow.style.opacity = "1";
+    }
+
+    window.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+    window.addEventListener("mouseleave", () => {
+      targetNorm.x = 0; targetNorm.y = 0;
+      cursorGlow.style.opacity = "0";
+    });
     window.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; pointer.active = true; }
+      if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-    window.addEventListener("touchend", () => { pointer.active = false; });
-    window.addEventListener("resize", () => { if (isRunning) buildParticles(); });
+    window.addEventListener("touchend", () => {
+      targetNorm.x = 0; targetNorm.y = 0;
+      cursorGlow.style.opacity = "0";
+    });
+    window.addEventListener("resize", () => { if (isRunning) buildPortrait(); });
 
     // ==========================================
-    // STAGE 1: INTRO TERMINAL TYPING
+    // 3. SCENE FLOW & POETIC WHISPERS
     // ==========================================
-    (async function typeIntro() {
-      const el = document.getElementById("introTyped");
-      for (const ch of CONFIG.introCommand) {
-        el.textContent += ch;
-        await new Promise(r => setTimeout(r, 42));
-      }
-    })();
-
-    // Start the show
-    document.getElementById("runBtn").onclick = () => {
+    document.getElementById("openBtn").onclick = () => {
       if (!loadedImg) {
         document.getElementById("localPicker").style.display = "block";
-        document.getElementById("introStatus").textContent = "Pick a photo above first to start!";
         return;
       }
 
-      document.getElementById("introStage").classList.replace("active", "hidden");
-
-      buildParticles();
+      document.getElementById("introScreen").classList.add("hidden");
+      buildPortrait();
       isRunning = true;
       isAssembled = false;
       animStart = performance.now();
       requestAnimationFrame(renderLoop);
 
       const hud = document.getElementById("portraitHud");
-      const cap = document.getElementById("topCaption");
-      setTimeout(() => hud.classList.add("visible"), 500);
+      const whisperBox = document.getElementById("whisperBox");
+      const whisperText = document.getElementById("whisperText");
+      whisperText.textContent = CONFIG.whispers[0];
+
+      setTimeout(() => hud.classList.add("visible"), 700);
 
       setTimeout(() => {
-        cap.style.opacity = "0";
-        setTimeout(() => { cap.innerHTML = CONFIG.portraitCaptions[1]; cap.style.opacity = "1"; }, 550);
-      }, 3600);
+        whisperBox.style.opacity = "0";
+        setTimeout(() => {
+          whisperText.textContent = CONFIG.whispers[1];
+          whisperBox.style.opacity = "1";
+        }, 650);
+      }, 4200);
 
       setTimeout(() => {
-        cap.style.opacity = "0";
-        setTimeout(() => { cap.innerHTML = CONFIG.portraitCaptions[2]; cap.style.opacity = "1"; }, 550);
-      }, 7200);
+        whisperBox.style.opacity = "0";
+        setTimeout(() => {
+          whisperText.textContent = CONFIG.whispers[2];
+          whisperBox.style.opacity = "1";
+        }, 650);
+      }, 8400);
 
       setTimeout(() => {
-        document.getElementById("nextBtn").classList.add("show");
-      }, 8800);
+        document.getElementById("continueBtn").classList.add("show");
+      }, 10200);
     };
 
     // ==========================================
-    // STAGE 3: PROPOSAL SEQUENCE
+    // 4. LOVE LETTER & PROPOSAL REVEAL
     // ==========================================
-    document.getElementById("askHeading").textContent = CONFIG.question;
+    document.getElementById("proposalQuestion").textContent = CONFIG.proposalQuestion;
 
-    document.getElementById("nextBtn").onclick = async () => {
+    document.getElementById("continueBtn").onclick = async () => {
       document.getElementById("portraitHud").classList.remove("visible");
-      canvas.classList.add("dimmed");
-      const propStage = document.getElementById("proposalStage");
-      propStage.classList.replace("hidden", "active");
+      portraitStage.classList.add("dimmed");
+      document.getElementById("proposalScreen").classList.remove("hidden");
 
-      const log = document.getElementById("confessionLog");
-      log.innerHTML = "";
+      const container = document.getElementById("letterLines");
+      container.innerHTML = "";
 
-      for (const line of CONFIG.confessionLines) {
-        const div = document.createElement("div");
-        div.className = "log-line";
-        div.innerHTML = line.startsWith(">")
-          ? `<span style="color:#a3e635">${line}</span>`
-          : line;
-        log.appendChild(div);
-        await new Promise(r => setTimeout(r, 1700));
+      for (const text of CONFIG.letterParagraphs) {
+        const p = document.createElement("p");
+        p.className = "letter-line";
+        p.textContent = text;
+        container.appendChild(p);
+        await new Promise(r => setTimeout(r, 1500));
       }
 
-      document.getElementById("bigAsk").classList.add("show");
+      document.getElementById("proposalBox").classList.add("show");
     };
 
-    function celebrate(title, text) {
-      document.getElementById("bigAsk").style.display = "none";
-      document.getElementById("replyTitle").textContent = title;
-      document.getElementById("replyText").textContent = text;
-      document.getElementById("finalReply").classList.add("show");
+    function triggerCelebration(title, message) {
+      document.getElementById("letterContent").style.display = "none";
+      document.getElementById("celTitle").textContent = title;
+      document.getElementById("celBody").textContent = message;
+      document.getElementById("celebrationCard").classList.add("show");
 
-      const end = Date.now() + 2200;
-      (function burst() {
+      const end = Date.now() + 2600;
+      (function frame() {
         confetti({
-          particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.7 },
-          colors: ["#fb7185", "#f472b6", "#fde047", "#ffffff"]
+          particleCount: 5, angle: 60, spread: 65, origin: { x: 0, y: 0.72 },
+          colors: ["#fb7185", "#fda4af", "#fde047", "#ffffff"]
         });
         confetti({
-          particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.7 },
-          colors: ["#fb7185", "#f472b6", "#fde047", "#ffffff"]
+          particleCount: 5, angle: 120, spread: 65, origin: { x: 1, y: 0.72 },
+          colors: ["#fb7185", "#fda4af", "#fde047", "#ffffff"]
         });
-        if (Date.now() < end) requestAnimationFrame(burst);
+        if (Date.now() < end) requestAnimationFrame(frame);
       })();
     }
 
     document.getElementById("yesBtn").onclick = () =>
-      celebrate("Best line of code I ever wrote ❤️", CONFIG.yesReply);
+      triggerCelebration("You just made my whole world ❤️", CONFIG.yesMessage);
 
     document.getElementById("callBtn").onclick = () =>
-      celebrate("Calling you right now 📞❤️", CONFIG.callReply);
+      triggerCelebration("Calling you right now 📞❤️", CONFIG.callMessage);
 
-    document.getElementById("backToPortraitBtn").onclick = () => {
-      document.getElementById("proposalStage").classList.replace("active", "hidden");
-      canvas.classList.remove("dimmed");
+    document.getElementById("replayBtn").onclick = () => {
+      document.getElementById("proposalScreen").classList.add("hidden");
+      portraitStage.classList.remove("dimmed");
       document.getElementById("portraitHud").classList.add("visible");
     };
   </script>
