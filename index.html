@@ -51,7 +51,7 @@
       mix-blend-mode: screen;
     }
 
-    /* Click/Tap Floating Love Whispers & Sparks */
+    /* Click/Tap Floating Love Whispers */
     .click-spark {
       position: fixed; pointer-events: none; z-index: 9;
       transform: translate(-50%, -50%);
@@ -78,14 +78,23 @@
       opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.03);
     }
 
-    /* SCENE 1: VELVET INTRO */
+    /* SCENE 1: SECRET PASSCODE VAULT */
     .intro-card {
-      max-width: 500px; width: 100%; text-align: center;
-      padding: 44px 32px; border-radius: 28px;
-      background: rgba(18, 12, 22, 0.68);
-      border: 1px solid rgba(255, 228, 230, 0.14);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      max-width: 480px; width: 100%; text-align: center;
+      padding: 42px 32px; border-radius: 28px;
+      background: rgba(18, 12, 22, 0.72);
+      border: 1px solid rgba(255, 228, 230, 0.15);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(22px);
+    }
+    .intro-card.shake {
+      animation: cardShake 0.42s ease;
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
     }
     .eyebrow {
       font-size: 11px; letter-spacing: 3.5px; text-transform: uppercase;
@@ -93,18 +102,41 @@
     }
     .intro-card h1 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.5rem, 5vw, 3.4rem);
+      font-size: clamp(2.4rem, 5vw, 3.2rem);
       font-weight: 600; line-height: 1.1; color: #fff1f2;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .intro-card p {
-      font-size: 14.5px; line-height: 1.75; color: #cbd5e1;
-      max-width: 390px; margin: 0 auto 28px;
+      font-size: 14px; line-height: 1.75; color: #cbd5e1;
+      max-width: 370px; margin: 0 auto 24px;
+    }
+
+    .pass-form {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      max-width: 320px; margin: 0 auto;
+    }
+    .pass-input {
+      width: 100%; padding: 13px 18px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(253, 164, 175, 0.32);
+      color: #fff; font-family: inherit; font-size: 14px; text-align: center;
+      letter-spacing: 1px; outline: none; transition: border-color 0.25s, box-shadow 0.25s;
+      user-select: text;
+    }
+    .pass-input:focus {
+      border-color: #fb7185;
+      box-shadow: 0 0 22px rgba(251, 113, 133, 0.25);
+    }
+    .pass-hint {
+      font-size: 12px; color: #94a3b8; font-style: italic; margin-top: 4px;
+    }
+    .pass-error {
+      font-size: 12px; color: #fda4af; min-height: 18px;
     }
 
     .primary-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 14px 34px; border-radius: 999px; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 13px 32px; border-radius: 999px; border: none; cursor: pointer;
       background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
       color: #fff; font-family: inherit; font-size: 14px; font-weight: 600;
       letter-spacing: 0.4px;
@@ -129,22 +161,40 @@
     }
     .local-picker input { display: none; }
 
-    /* SCENE 2: PORTRAIT HUD */
+    /* SCENE 2: LIVING PORTRAIT HUD */
     #portraitHud {
       position: fixed; inset: 0; z-index: 8; pointer-events: none;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: 22px 20px 32px;
+      padding: 20px 20px 32px;
       opacity: 0; transition: opacity 1s ease;
     }
     #portraitHud.visible { opacity: 1; }
 
+    .hud-top-bar {
+      width: 100%; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
     .top-hint {
-      font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase;
-      color: rgba(255, 228, 230, 0.65);
-      background: rgba(8, 7, 13, 0.45);
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255, 228, 230, 0.68);
+      background: rgba(8, 7, 13, 0.5);
       border: 1px solid rgba(255, 255, 255, 0.08);
       padding: 7px 16px; border-radius: 999px;
       backdrop-filter: blur(10px);
+    }
+    .save-btn {
+      position: fixed; top: 18px; right: 18px; z-index: 22;
+      pointer-events: auto;
+      padding: 8px 15px; border-radius: 999px;
+      background: rgba(14, 12, 20, 0.62);
+      border: 1px solid rgba(253, 164, 175, 0.32);
+      color: #ffe4e6; font-family: inherit; font-size: 11.5px; font-weight: 500;
+      backdrop-filter: blur(12px); cursor: pointer;
+      display: none; transition: all 0.25s ease;
+    }
+    .save-btn.visible { display: inline-flex; align-items: center; gap: 6px; }
+    .save-btn:hover {
+      background: rgba(251, 113, 133, 0.25); border-color: #fb7185;
     }
 
     .hud-bottom {
@@ -154,7 +204,7 @@
     .whisper-box {
       max-width: 660px; text-align: center;
       padding: 13px 26px; border-radius: 999px;
-      background: rgba(8, 7, 13, 0.62);
+      background: rgba(8, 7, 13, 0.64);
       border: 1px solid rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(14px);
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
@@ -185,7 +235,7 @@
       box-shadow: 0 12px 34px rgba(251, 113, 133, 0.48);
     }
 
-    /* Discrete Eye Calibration Pill (Bottom-Left, only if ever needed) */
+    /* Discrete Eye Fine-Tune Pill (Bottom-Left) */
     .calib-toggle {
       position: fixed; bottom: 14px; left: 14px; z-index: 25;
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
@@ -211,9 +261,9 @@
       background: rgba(0,0,0,0.8); padding: 1px 6px; border-radius: 4px;
     }
 
-    /* SCENE 3: 3 REASONS CONSTELLATION CARDS */
+    /* SCENE 3: 3 REASONS CARDS */
     .reasons-wrap {
-      max-width: 820px; width: 100%; text-align: center;
+      max-width: 840px; width: 100%; text-align: center;
     }
     .reasons-wrap h2 {
       font-family: 'Cormorant Garamond', serif;
@@ -229,7 +279,7 @@
     }
     .reason-card {
       padding: 26px 20px; border-radius: 22px;
-      background: rgba(18, 13, 24, 0.72);
+      background: rgba(18, 13, 24, 0.74);
       border: 1px solid rgba(253, 164, 175, 0.18);
       backdrop-filter: blur(20px);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
@@ -264,13 +314,13 @@
 
     /* SCENE 4: LOVE LETTER & PROPOSAL */
     .letter-card {
-      max-width: 570px; width: 100%;
+      max-width: 580px; width: 100%;
       padding: 38px 34px; border-radius: 28px;
-      background: rgba(16, 12, 20, 0.78);
+      background: rgba(16, 12, 20, 0.8);
       border: 1px solid rgba(253, 164, 175, 0.24);
       box-shadow: 0 32px 95px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(24px);
-      max-height: 88vh; overflow-y: auto;
+      max-height: 90vh; overflow-y: auto;
     }
     .letter-card::-webkit-scrollbar { width: 0; }
 
@@ -313,17 +363,21 @@
     }
 
     .btn-group {
-      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+      display: flex; gap: 11px; justify-content: center; flex-wrap: wrap;
+      align-items: center; position: relative;
     }
     .secondary-pill {
-      padding: 13px 24px; border-radius: 999px; cursor: pointer;
+      padding: 13px 22px; border-radius: 999px; cursor: pointer;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #f8fafc; font-family: inherit; font-size: 13.5px; font-weight: 500;
+      color: #f8fafc; font-family: inherit; font-size: 13px; font-weight: 500;
       transition: background 0.25s, transform 0.25s;
     }
     .secondary-pill:hover {
       background: rgba(255, 255, 255, 0.15); transform: translateY(-2px);
+    }
+    #dodgeBtn {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s;
     }
 
     .celebration-card {
@@ -348,12 +402,28 @@
       font-size: 14.5px; line-height: 1.8; color: #e2e8f0;
       max-width: 430px; margin: 0 auto 24px;
     }
+    .cel-actions {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .wa-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 14px 30px; border-radius: 999px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff; font-family: inherit; font-size: 14px; font-weight: 600;
+      box-shadow: 0 12px 32px rgba(22, 163, 74, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wa-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(22, 163, 74, 0.55);
+    }
 
     @media (max-width: 760px) {
       .cards-grid { grid-template-columns: 1fr; gap: 12px; }
       .reason-card { padding: 18px 18px; }
       .intro-card, .letter-card { padding: 28px 22px; border-radius: 22px; }
       .whisper-box { border-radius: 18px; padding: 12px 18px; }
+      .top-hint { font-size: 10px; padding: 6px 12px; margin-right: 92px; }
     }
   </style>
 </head>
@@ -367,19 +437,27 @@
     <canvas id="asciiCanvas"></canvas>
   </div>
 
+  <!-- Top-Right Save Portrait Keepsake Button -->
+  <button class="save-btn" id="savePortraitBtn">Save Portrait ↓</button>
+
   <!-- Discrete Eye Fine-Tune Tool (Press E if you ever want to nudge eye centers) -->
   <button class="calib-toggle" id="calibToggle" title="Press E to fine-tune eye centers">👁 Fine-Tune Eyes</button>
   <div class="eye-handle" id="leftEyeHandle"><span>Left Eye</span></div>
   <div class="eye-handle" id="rightEyeHandle"><span>Right Eye</span></div>
 
-  <!-- SCENE 1: VELVET INTRO -->
+  <!-- SCENE 1: SECRET PASSCODE VAULT -->
   <div class="screen" id="introScreen">
-    <div class="intro-card">
-      <div class="eyebrow">Made Just For You</div>
-      <h1>For Priyansi ✨</h1>
-      <p>I put together thousands of tiny lights to create my favorite view in the entire world—move your cursor around once it opens.</p>
+    <div class="intro-card" id="introCard">
+      <div class="eyebrow">Private Vault · For Priyansi</div>
+      <h1>Before You Enter ✨</h1>
+      <p>I put together thousands of tiny lights to show you my favorite view in the world. Unlock it with our secret word.</p>
 
-      <button class="primary-pill" id="openBtn">Open Your Surprise ❤️</button>
+      <form class="pass-form" id="passForm">
+        <input type="text" class="pass-input" id="passInput" placeholder="Enter secret word..." autocomplete="off" />
+        <button type="submit" class="primary-pill">Unlock ❤️</span></button>
+        <div class="pass-hint" id="passHint"></div>
+        <div class="pass-error" id="passError"></div>
+      </form>
 
       <div class="local-picker" id="localPicker">
         <div>Previewing locally? Pick her photo to test right now:</div>
@@ -391,7 +469,9 @@
 
   <!-- SCENE 2: LIVING PORTRAIT HUD -->
   <div id="portraitHud">
-    <div class="top-hint">Move your cursor · Tap anywhere for stardust ✨</div>
+    <div class="hud-top-bar">
+      <div class="top-hint">Move your cursor · Tap anywhere for stardust ✨</div>
+    </div>
     <div class="hud-bottom">
       <div class="whisper-box" id="whisperBox">
         <p id="whisperText"></p>
@@ -408,7 +488,7 @@
 
       <div class="cards-grid" id="cardsGrid"></div>
 
-      <button class="primary-pill" id="toLetterBtn" style="opacity:0.45;">Open My Letter to You ❤️</span></button>
+      <button class="primary-pill" id="toLetterBtn" style="opacity:0.45;">Open My Letter to You ❤️</button>
     </div>
   </div>
 
@@ -425,6 +505,7 @@
           <div class="btn-group">
             <button class="primary-pill" id="yesBtn">Yes, a thousand times ❤️</button>
             <button class="secondary-pill" id="callBtn">Ask me on call right now 📞</button>
+            <button class="secondary-pill" id="dodgeBtn">Let me think... 🤔</button>
           </div>
         </div>
       </div>
@@ -433,17 +514,29 @@
         <div class="keepsake-badge" id="keepsakeDate">Official · Forever Begins Today</div>
         <h2 id="celTitle">You just made my whole world ❤️</h2>
         <p id="celBody"></p>
-        <button class="secondary-pill" id="replayBtn">Watch Your Portrait Again ✨</button>
+        <div class="cel-actions">
+          <button class="wa-btn" id="waReplyBtn">Send My Answer on WhatsApp 💬</button>
+          <button class="secondary-pill" id="replayBtn">Watch Your Portrait Again ✨</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     // ==========================================
-    // PERSONALIZE YOUR WORDS HERE
+    // PERSONALIZE YOUR SETTINGS & WORDS HERE
     // ==========================================
     const CONFIG = {
       photo: "photo.jpg",
+
+      // Secret Passcode (case-insensitive)
+      passcode: "love",
+      passcodeHint: "Hint: the 4-letter word I call you ❤️",
+
+      // Optional: Put your 10-digit Indian number with 91 (e.g. "919876543210")
+      // Leave "" if you want WhatsApp to let her tap your chat directly
+      whatsappNumber: "",
+
       whispers: [
         "Out of every face in this world, yours are the only eyes I ever want looking back at me.",
         "Every smile of yours feels like home, Priyansi.",
@@ -459,19 +552,19 @@
       ],
       reasons: [
         {
-          num: "01 · Your Presence",
-          title: "The Way Everything Feels Effortless",
-          body: "With you, there’s never any pretending or overthinking. Just talking to you turns an ordinary, tiring day into my favorite part of the week."
+          num: "01 · Your Vibe",
+          title: "Everything Feels Effortless",
+          body: "With you, there’s zero pretending or overthinking. Just talking to you turns the most tiring day into my favorite part of the week."
         },
         {
-          num: "02 · Your Smile",
+          num: "02 · That Smile",
           title: "The Warmth You Bring",
-          body: "You have this rare, genuine kindness and energy that makes everything brighter without you even realizing it. Watching you smile is honestly unbeatable."
+          body: "Sach bolu toh you have this rare energy that makes everything brighter without even trying. Watching you smile is honestly unbeatable."
         },
         {
           num: "03 · Us",
           title: "My Favorite Notification",
-          body: "Somewhere between our late-night conversations, random jokes, and quiet moments on call, you stopped being just someone special and became my person."
+          body: "Somewhere between our late-night talks, random jokes, and quiet moments on call, you stopped being just someone special and became my person."
         }
       ],
       letterParagraphs: [
@@ -480,8 +573,10 @@
         "I don't want to keep wondering what it would be like to call you mine—I want to be the one cheering for you, taking care of you, and building every tomorrow together."
       ],
       proposalQuestion: "Priyansi, will you be mine?",
-      yesMessage: "You just made me the happiest guy alive, Love. Call me right now so I can hear your voice and see that smile. ❤️",
-      callMessage: "Pick up the phone then—I'm already waiting to ask you properly in my own voice. 📞❤️"
+      yesMessage: "You just made me the happiest guy alive, Love. Tap below to send me your answer or call me right now so I can hear you smile. ❤️",
+      callMessage: "Pick up the phone then—I'm already waiting to ask you properly in my own voice. 📞❤️",
+      whatsappYesText: "Yes, a thousand times ❤️ (I just opened your website!)",
+      whatsappCallText: "Call me right now 📞❤️ (I just opened your website!)"
     };
 
     // ==========================================
@@ -538,11 +633,9 @@
     const ctx = canvas.getContext("2d");
     const cursorGlow = document.getElementById("cursorGlow");
 
-    // Pre-baked static portrait canvas (stays 100% still!)
     const bakedCanvas = document.createElement("canvas");
     const bakedCtx = bakedCanvas.getContext("2d");
 
-    // High-res source pixel buffer of loadedImg for real-eye iris warping
     let srcCanvas = document.createElement("canvas");
     let srcCtx = srcCanvas.getContext("2d");
     let srcImageData = null;
@@ -557,7 +650,6 @@
     let isRunning = false;
     let loadedImg = null;
 
-    // Exact eye centers & radii in normalized image space (0..1)
     let eyes = {
       left:  { x: 0.42, y: 0.34, rx: 0.042, ry: 0.022 },
       right: { x: 0.56, y: 0.31, rx: 0.042, ry: 0.022 }
@@ -568,7 +660,6 @@
     let blinkValue = 0;
     let nextBlinkTime = performance.now() + 3400;
 
-    // Detect exact real eye landmarks via MediaPipe FaceMesh
     async function detectRealEyes(img) {
       try {
         if (typeof FaceMesh === "undefined") return;
@@ -586,7 +677,6 @@
           fm.onResults((results) => {
             if (results.multiFaceLandmarks && results.multiFaceLandmarks[0]) {
               const lm = results.multiFaceLandmarks[0];
-              // Left eye (viewer's left): corners 33 & 133, top 159, bottom 145, iris 468
               const lIris = lm[468] || {
                 x: (lm[33].x + lm[133].x) * 0.5,
                 y: (lm[159].y + lm[145].y) * 0.5
@@ -594,7 +684,6 @@
               const lRx = Math.max(0.028, Math.hypot(lm[133].x - lm[33].x, lm[133].y - lm[33].y) * 0.52);
               const lRy = Math.max(0.014, Math.hypot(lm[145].x - lm[159].x, lm[145].y - lm[159].y) * 0.72);
 
-              // Right eye (viewer's right): corners 362 & 263, top 386, bottom 374, iris 473
               const rIris = lm[473] || {
                 x: (lm[362].x + lm[263].x) * 0.5,
                 y: (lm[386].y + lm[374].y) * 0.5
@@ -610,9 +699,7 @@
           });
           fm.send({ image: img }).catch(() => resolve());
         });
-      } catch (e) {
-        // Fallback coordinates remain active + E key fine-tune available
-      }
+      } catch (e) {}
     }
 
     function prepareImage(img) {
@@ -649,7 +736,6 @@
       reader.readAsDataURL(file);
     });
 
-    // Bilinear sample from source image at normalized (u, v) in 0..1
     function sampleSourceRGB(u, v) {
       if (!srcImageData) return [0, 0, 0];
       const sw = srcCanvas.width;
@@ -714,7 +800,6 @@
 
       layout = { offsetX, offsetY, drawW, drawH: actualH };
 
-      // Prepare crisp source buffer for sub-pixel iris warping
       const sw = Math.min(640, loadedImg.width);
       const sh = Math.round(sw * (loadedImg.height / loadedImg.width));
       srcCanvas.width = sw;
@@ -785,7 +870,6 @@
       updateHandlePositions();
     }
 
-    // Optical Real-Eye Iris Warp: shifts her actual photo's iris pixels inside her real eyelids!
     function renderLiveEyeRegion(eyeObj, gazeX, gazeY, blink) {
       const padX = eyeObj.rx * 1.35;
       const padY = eyeObj.ry * 1.55;
@@ -795,7 +879,6 @@
       const rStart = Math.max(0, Math.floor((eyeObj.y - padY) * rows));
       const rEnd   = Math.min(rows - 1, Math.ceil((eyeObj.y + padY) * rows));
 
-      // Clear only the tiny rectangle around this eye before redrawing its warped ASCII cells
       const clearX = layout.offsetX + cStart * cellW;
       const clearY = layout.offsetY + rStart * cellH;
       const clearW = (cEnd - cStart + 1) * cellW;
@@ -821,7 +904,6 @@
           const vignette = Math.max(0, Math.min(1, 1.28 - Math.pow(radialDist, 2.4)));
           if (vignette < 0.06) continue;
 
-          // Normalized distance from eye center (0 = pupil, 1 = eyelid boundary)
           const dx = (u - eyeObj.x) / eyeObj.rx;
           const dy = (v - eyeObj.y) / eyeObj.ry;
           const d2 = dx * dx + dy * dy;
@@ -830,12 +912,10 @@
           let sampleV = v;
 
           if (d2 < 1.0) {
-            // Smooth quadratic falloff so eyelid borders stay 100% locked to her face
             const weight = (1 - d2) * (1 - d2);
             sampleU = u - gazeX * maxShiftU * weight;
             sampleV = v - gazeY * maxShiftV * weight;
 
-            // Natural eyelid blink sweep from upper lid skin
             if (blink > 0.02 && dy > -1 + blink * 1.85) {
               sampleV = eyeObj.y - eyeObj.ry * (0.95 - (1 - blink) * 0.35);
             }
@@ -893,10 +973,8 @@
         }
         if (allDone) isAssembled = true;
       } else {
-        // 1. Draw stationary full-height ASCII portrait
         ctx.drawImage(bakedCanvas, 0, 0, W, H);
 
-        // 2. Subtle stardust shimmer on random highlights
         ctx.font = fontStr;
         ctx.textBaseline = "top";
         const shimmerCount = Math.min(55, Math.floor(particles.length * 0.004));
@@ -906,7 +984,6 @@
           ctx.fillText(SPARK_CHARS[(Math.random() * SPARK_CHARS.length) | 0], p.tx, p.ty);
         }
 
-        // 3. Compute cursor gaze relative to her actual eyes
         const lx = layout.offsetX + eyes.left.x * layout.drawW;
         const ly = layout.offsetY + eyes.left.y * layout.drawH;
         const rx = layout.offsetX + eyes.right.x * layout.drawW;
@@ -934,7 +1011,6 @@
         currentGaze.rx += (targetRX - currentGaze.rx) * 0.16;
         currentGaze.ry += (targetRY - currentGaze.ry) * 0.16;
 
-        // Occasional natural blink
         if (now > nextBlinkTime) {
           const blinkElapsed = now - nextBlinkTime;
           if (blinkElapsed < 165) {
@@ -952,7 +1028,6 @@
       requestAnimationFrame(renderLoop);
     }
 
-    // Track Mouse & Touch
     function updatePointer(clientX, clientY) {
       pointer.x = clientX;
       pointer.y = clientY;
@@ -998,6 +1073,37 @@
         colors: ["#fb7185", "#fda4af", "#fde047"]
       });
     });
+
+    // Save High-Res Portrait Keepsake Button
+    const savePortraitBtn = document.getElementById("savePortraitBtn");
+    savePortraitBtn.onclick = (e) => {
+      e.stopPropagation();
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const exp = document.createElement("canvas");
+      exp.width = W * 2;
+      exp.height = H * 2;
+      const eCtx = exp.getContext("2d");
+      eCtx.scale(2, 2);
+
+      eCtx.fillStyle = "#06060a";
+      eCtx.fillRect(0, 0, W, H);
+      eCtx.drawImage(bakedCanvas, 0, 0, W, H);
+
+      eCtx.font = "italic 600 22px 'Cormorant Garamond', Georgia, serif";
+      eCtx.fillStyle = "rgba(255, 228, 230, 0.85)";
+      eCtx.textAlign = "center";
+      eCtx.fillText("For Priyansi ❤️", W / 2, H - 28);
+
+      const link = document.createElement("a");
+      link.download = "For-Priyansi-Portrait.png";
+      link.href = exp.toDataURL("image/png");
+      link.click();
+
+      const oldLabel = savePortraitBtn.textContent;
+      savePortraitBtn.textContent = "Saved ✨";
+      setTimeout(() => { savePortraitBtn.textContent = oldLabel; }, 2000);
+    };
 
     // ==========================================
     // OPTIONAL EYE CALIBRATION HANDLES (Press E)
@@ -1050,11 +1156,14 @@
     makeDraggableEye(rightHandle, "right");
 
     // ==========================================
-    // 3. SCENE FLOW: PORTRAIT -> 3 REASONS -> PROPOSAL
+    // 3. SECRET PASSCODE UNLOCK -> PORTRAIT
     // ==========================================
-    document.getElementById("openBtn").onclick = () => {
+    document.getElementById("passHint").textContent = CONFIG.passcodeHint;
+
+    function launchExperience() {
       if (!loadedImg) {
         document.getElementById("localPicker").style.display = "block";
+        document.getElementById("passError").textContent = "Select photo.jpg below first to preview!";
         return;
       }
 
@@ -1073,6 +1182,7 @@
       setTimeout(() => {
         hud.classList.add("visible");
         calibToggle.classList.add("visible");
+        savePortraitBtn.classList.add("visible");
       }, 700);
 
       setTimeout(() => {
@@ -1094,9 +1204,29 @@
       setTimeout(() => {
         document.getElementById("toReasonsBtn").classList.add("show");
       }, 9800);
-    };
+    }
 
-    // Build 3 Interactive Reason Cards
+    document.getElementById("passForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("passInput").value.trim().toLowerCase();
+      const target = CONFIG.passcode.trim().toLowerCase();
+      const card = document.getElementById("introCard");
+      const err = document.getElementById("passError");
+
+      if (val === target) {
+        err.textContent = "";
+        launchExperience();
+      } else {
+        err.textContent = "Almost! Check the hint below 😉";
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      }
+    });
+
+    // ==========================================
+    // 4. 3 REASON CARDS -> LOVE LETTER -> PROPOSAL
+    // ==========================================
     const cardsGrid = document.getElementById("cardsGrid");
     const toLetterBtn = document.getElementById("toLetterBtn");
     let openedCards = 0;
@@ -1123,12 +1253,12 @@
     document.getElementById("toReasonsBtn").onclick = () => {
       if (calibOpen) toggleCalibration();
       calibToggle.classList.remove("visible");
+      savePortraitBtn.classList.remove("visible");
       document.getElementById("portraitHud").classList.remove("visible");
       portraitStage.classList.add("dimmed");
       document.getElementById("reasonsScreen").classList.remove("hidden");
     };
 
-    // Transition from Reason Cards to Proposal Letter
     document.getElementById("proposalQuestion").textContent = CONFIG.proposalQuestion;
 
     toLetterBtn.onclick = async () => {
@@ -1149,7 +1279,54 @@
       document.getElementById("proposalBox").classList.add("show");
     };
 
-    function triggerCelebration(title, message) {
+    // Playful Dodging 3rd Option
+    const dodgeBtn = document.getElementById("dodgeBtn");
+    const dodgeLines = [
+      "Are you sure? 😉",
+      "Nice try! 😂",
+      "Error 404: 'No' not found ✨",
+      "Okay fine, YES ❤️"
+    ];
+    let dodgeCount = 0;
+
+    function handleDodge(e) {
+      if (dodgeCount >= dodgeLines.length) return; // Now converted to Yes!
+      e.preventDefault();
+      e.stopPropagation();
+
+      dodgeBtn.textContent = dodgeLines[dodgeCount];
+      dodgeCount++;
+
+      if (dodgeCount >= dodgeLines.length) {
+        dodgeBtn.style.transform = "translate(0px, 0px)";
+        dodgeBtn.style.background = "linear-gradient(135deg, #fb7185 0%, #e11d48 100%)";
+        dodgeBtn.style.borderColor = "transparent";
+        dodgeBtn.style.color = "#fff";
+        dodgeBtn.style.fontWeight = "600";
+        return;
+      }
+
+      const maxX = Math.min(95, window.innerWidth * 0.22);
+      const dx = (Math.random() > 0.5 ? 1 : -1) * (45 + Math.random() * maxX);
+      const dy = (Math.random() > 0.5 ? -1 : 1) * (24 + Math.random() * 34);
+      dodgeBtn.style.transform = `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px)`;
+    }
+
+    dodgeBtn.addEventListener("mouseenter", handleDodge);
+    dodgeBtn.addEventListener("touchstart", handleDodge, { passive: false });
+    dodgeBtn.addEventListener("click", (e) => {
+      if (dodgeCount >= dodgeLines.length) {
+        triggerCelebration("You just made my whole world ❤️", CONFIG.yesMessage, CONFIG.whatsappYesText);
+      } else {
+        handleDodge(e);
+      }
+    });
+
+    // Celebration + One-Tap WhatsApp Reply
+    let chosenWaText = CONFIG.whatsappYesText;
+
+    function triggerCelebration(title, message, waText) {
+      chosenWaText = waText;
       document.getElementById("letterContent").style.display = "none";
       document.getElementById("celTitle").textContent = title;
       document.getElementById("celBody").textContent = message;
@@ -1173,16 +1350,24 @@
     }
 
     document.getElementById("yesBtn").onclick = () =>
-      triggerCelebration("You just made my whole world ❤️", CONFIG.yesMessage);
+      triggerCelebration("You just made my whole world ❤️", CONFIG.yesMessage, CONFIG.whatsappYesText);
 
     document.getElementById("callBtn").onclick = () =>
-      triggerCelebration("Calling you right now 📞❤️", CONFIG.callMessage);
+      triggerCelebration("Calling you right now 📞❤️", CONFIG.callMessage, CONFIG.whatsappCallText);
+
+    document.getElementById("waReplyBtn").onclick = () => {
+      const cleanNum = CONFIG.whatsappNumber.replace(/\D/g, "");
+      const encoded = encodeURIComponent(chosenWaText);
+      const url = cleanNum ? `https://wa.me/${cleanNum}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank");
+    };
 
     document.getElementById("replayBtn").onclick = () => {
       document.getElementById("proposalScreen").classList.add("hidden");
       portraitStage.classList.remove("dimmed");
       document.getElementById("portraitHud").classList.add("visible");
       calibToggle.classList.add("visible");
+      savePortraitBtn.classList.add("visible");
     };
   </script>
 </body>
